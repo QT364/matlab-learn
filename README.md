@@ -160,3 +160,6 @@ git push
 ```powershell
 git status --short
 ```
+
+
+<!-- ChatGPT edit test: repository write access verified on 2026-09-28. -->
