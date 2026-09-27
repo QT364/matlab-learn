@@ -99,3 +99,58 @@ matlab -batch "spring_demo" -sd "02_二阶降一阶_弹簧振子"
 - 脚本文件名**不能以下划线开头**（MATLAB 会报「文本字符无效」），必须以字母开头。
 - 脚本开头写 `clear; clc; close all;` 是为了保证每次运行结果一致，
   在脚本里是合适的（但在函数文件里不要这么写）。
+
+---
+
+# 附：本机维护说明
+
+> 这一节只对**本机**有意义，不影响别人读上面的内容。
+
+## 这个文件夹本身就是 Git 仓库
+
+```
+D:\MATLAB R2025b\CODE\          ← 在仓库【外面】，永远不会被上传
+├── code1.m  code2.m  code4.m  max_min_values.m
+└── DSH生成\                     ← 仓库根目录就在这
+    ├── .git\                    ← 版本库藏在这里
+    ├── .gitignore
+    ├── README.md
+    └── 01_... 02_... 03_... 04_... 05_...
+```
+
+仓库的边界就是 `DSH生成\` 这一层，`code1.m` 那些在边界外，
+**物理上不可能被提交** —— 不是靠"记得别 add"，是靠目录结构保证。
+
+远程仓库：**https://github.com/QT364/matlab-learn**（私有）
+
+## 改完代码怎么上传
+
+```powershell
+cd 'D:\MATLAB R2025b\CODE\DSH生成'
+git add -A
+git commit -m "说明这次改了什么"
+git push
+```
+
+推完，ChatGPT 那边刷新仓库就能看到新内容。
+
+## 两个坑
+
+1. **Git 走本地代理 `127.0.0.1:33210`**（因为这台机器直连 `github.com` 是不通的：
+   实测 `github.com:443` 连不上，但 `api.github.com` / `codeload.github.com` 直连正常）。
+   代理软件换了端口，push 就会失败，此时要改：
+   ```powershell
+   git config --global http.proxy  http://127.0.0.1:新端口
+   git config --global https.proxy http://127.0.0.1:新端口
+   ```
+2. **Git 装在用户目录**：`C:\Users\清棠\AppData\Local\Programs\Git`（已加入用户 PATH）。
+   刚装完时**已经开着的终端不认 `git` 命令**，重开一个窗口即可。
+
+## 哪些文件不进仓库
+
+`.asv` 自动备份、`aaa.m` 草稿、以及所有 `png` / `gif` / `csv` 运行产物，
+都已写进 `.gitignore`。查看当前有没有漏网的：
+
+```powershell
+git status --short
+```
